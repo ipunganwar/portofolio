@@ -92,24 +92,21 @@ export default function About() {
               </div>
               <div className="space-y-4 text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed">
                 <p>
-                  I&apos;m a Senior Frontend Engineer based in Jakarta with over{" "}
+                  I&apos;m a Senior Frontend Engineer based in Jakarta with{" "}
                   <strong className="font-medium text-zinc-950 dark:text-white">
-                    7 years of production experience
+                    7+ years of experience
                   </strong>{" "}
-                  building web and mobile applications. Most notably, I spent
-                  four years in the Payment Division at{" "}
-                  <strong className="font-medium text-zinc-950 dark:text-white">
-                    DANA Indonesia
-                  </strong>
-                  , shipping secure, high-throughput payment interfaces used at
-                  national scale.
+                  turning complex requirements into fast, intuitive web and
+                  mobile products — from high-scale fintech payment systems to
+                  enterprise platforms.
                 </p>
                 <p>
-                  Since then, I&apos;ve partnered with enterprise and government
-                  teams — including Sinarmas MSIG Insurance, LRT Jakarta (KAI),
-                  and Kementerian Pedesaan — delivering type-safe Next.js, Vue,
-                  and full-stack Node.js systems with an emphasis on clean
-                  architecture, UI craft, and dependable delivery.
+                  I care deeply about{" "}
+                  <strong className="font-medium text-zinc-950 dark:text-white">
+                    clean architecture, UI craft, and shipping reliably
+                  </strong>
+                  , bridging design intent and maintainable code so teams can
+                  move fast without sacrificing quality.
                 </p>
               </div>
             </div>

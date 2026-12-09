@@ -99,7 +99,7 @@ export interface ExperienceItem {
 export const experienceData: ExperienceItem[] = [
   {
     id: "hermes-sinarmas",
-    role: "Frontend Developer",
+    role: "Senior Frontend Developer",
     company: "PT Hermes Solusi Integrasi",
     clientOrDivision: "Sinarmas MSIG Insurance",
     period: "Sep 2024 — Mar 2025",
@@ -129,7 +129,7 @@ export const experienceData: ExperienceItem[] = [
   },
   {
     id: "multi-integra-lms",
-    role: "Frontend Developer",
+    role: "Senior Frontend Developer",
     company: "PT Multi Integra Digital",
     clientOrDivision: "Kementerian Pedesaan — LMS",
     period: "Nov 2023 — Nov 2024",
