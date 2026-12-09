@@ -7,7 +7,7 @@ export const profile = {
   role: "Senior Frontend Engineer",
   headline: "Building resilient, high-craft web & mobile interfaces.",
   subheadline:
-    "7+ years engineering production frontend systems — from mission-critical payment flows at DANA Indonesia to agile full-stack products for enterprise and startups.",
+    "7+ years crafting resilient web, mobile, and AI-powered products — combining frontend craft, product judgment, and full-stack execution.",
   location: "Jakarta, Indonesia",
   timezone: "WIB (UTC+7)",
   availability: "Available for Senior/Lead roles & select freelance projects",

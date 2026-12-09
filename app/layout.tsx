@@ -18,7 +18,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "Syaiful Anwar — Senior Frontend Engineer",
   description:
-    "Senior Frontend Engineer based in Jakarta with 7+ years of experience building scalable web and mobile applications at DANA Indonesia and high-growth tech startups.",
+    "Senior Frontend & Product Engineer based in Jakarta with 7+ years crafting resilient web, mobile, and AI-powered products.",
   keywords: [
     "Syaiful Anwar",
     "Senior Frontend Engineer",
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Syaiful Anwar — Senior Frontend Engineer",
     description:
-      "7+ years crafting scalable, high-performance web interfaces for fintech and modern tech startups.",
+      "7+ years crafting resilient web, mobile, and AI-powered products — combining frontend craft, product judgment, and full-stack execution.",
     type: "website",
   },
 };

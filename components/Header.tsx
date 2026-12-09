@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
-import { ArrowRight, Download, MapPin } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { highlights, profile } from "@/data/portfolio";
 
@@ -98,15 +98,6 @@ export default function Header() {
             >
               <span>Start a conversation</span>
               <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
-            </a>
-
-            <a
-              href={profile.resumeUrl}
-              download
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-lg text-sm font-medium border border-zinc-200 dark:border-white/[0.12] bg-white dark:bg-white/[0.03] text-zinc-800 dark:text-zinc-200 hover:border-zinc-300 dark:hover:border-white/25 hover:bg-zinc-50 dark:hover:bg-white/[0.06] transition-colors"
-            >
-              <Download className="w-4 h-4" />
-              <span>Download Resume</span>
             </a>
 
             <div className="flex items-center gap-2 sm:ml-2">

@@ -53,7 +53,7 @@ export default function Work() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3">
-              03 / Selected Work
+              02 / Selected Work
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
               Featured projects &amp; explorations.

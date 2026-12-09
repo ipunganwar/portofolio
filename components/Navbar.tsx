@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTheme } from "@/context/ThemeContext";
-import { profile } from "@/data/portfolio";
 import { ArrowUpRight, Menu, Moon, Sun, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 
@@ -13,7 +12,6 @@ interface NavbarProps {
 
 const homeLinks = [
   { label: "About", href: "#about" },
-  { label: "Experience", href: "#experience" },
   { label: "Work", href: "#work" },
   { label: "Capabilities", href: "#capabilities" },
   { label: "Articles", href: "/articles", isRoute: true },
@@ -198,13 +196,6 @@ export default function Navbar({ isInArticle = false }: NavbarProps) {
                 >
                   <span>Start a conversation</span>
                   <ArrowUpRight className="w-4 h-4" />
-                </a>
-                <a
-                  href={profile.resumeUrl}
-                  download
-                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium border border-zinc-200 dark:border-white/[0.1] text-zinc-700 dark:text-zinc-300"
-                >
-                  Download Resume
                 </a>
               </div>
             </motion.aside>

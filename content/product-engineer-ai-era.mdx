@@ -1,0 +1,76 @@
+For most of the last decade, frontend engineering rewarded execution speed: how fast you could translate a Figma file into responsive components, wire up state management, and ship without regressions.
+
+In the AI era, raw code generation is no longer scarce. An AI coding agent can scaffold a Next.js route, write a Tailwind layout, and generate unit tests in seconds. Yet shipping **great products** hasn't suddenly become effortless — if anything, the gap between *code that compiles* and *software people actually trust* has never been wider.
+
+That gap is exactly where the **Product Engineer** lives.
+
+## From Ticket-Taker to Product Engineer
+
+After 7+ years building production systems — from high-scale fintech payment flows to enterprise portals and AI-powered web apps — the biggest shift I've felt isn't a new framework. It's the shift in **where engineering leverage actually sits**.
+
+| Dimension | Traditional Implementation Focus | AI-Era Product Engineer |
+| --- | --- | --- |
+| **Starting Point** | "Here is the Jira ticket and final mockup." | "What user problem are we solving, and what's the simplest version that proves value?" |
+| **Primary Bottleneck** | Writing boilerplate and wiring CRUD layers | Defining clear specs, edge cases, and quality bars |
+| **Relationship with AI** | Copy-pasting snippets without system context | Directing agents with tight constraints, reviewing architecture, and owning correctness |
+| **Definition of Done** | PR merged and tests green | Feature shipped, instrumented, fast on real devices, and measurably useful |
+
+<Callout type="note" title="The Core Shift">
+  AI compresses the cost of writing code toward zero — which means the value of **deciding what to build, how it should feel, and where it must not fail** goes way up.
+</Callout>
+
+## Four Moats That AI Doesn't Commoditize
+
+If you want to stay indispensable as a Senior Frontend or Product Engineer, double down on the four areas where generic AI output still falls short.
+
+### 1. Problem Framing & Scope Discipline
+
+AI will happily build a 14-field configuration modal if you ask for one. A strong Product Engineer pauses and asks: *Does the user actually need 14 settings, or do they need one smart default and an escape hatch?*
+
+Cutting unnecessary complexity before a single line of code is written saves more time than any autocomplete shortcut.
+
+### 2. Taste & Interaction Craft
+
+Most AI-generated UIs look passable in a static screenshot and feel subtly broken the moment you interact with them: jarring layout shifts, missing keyboard navigation, awkward loading flickers, or inconsistent dark-mode contrast.
+
+Product taste is the ability to notice those micro-frictions — and care enough to fix them:
+
+- Reserving space before async data or images resolve so nothing jumps
+- Designing empty, loading, and error states with the same care as the happy path
+- Keeping typography, spacing, and visual hierarchy effortless to scan
+
+### 3. System Boundaries & Verification
+
+The fastest way to wreck a codebase with AI tools is merging generated code you only half-understood. Senior judgment means setting up **guardrails that catch mistakes automatically**:
+
+- Strict TypeScript types and runtime schema validation (like Zod) at API and form boundaries
+- Clear Server vs. Client component separation so bundle sizes don't silently bloat
+- Small, composable UI primitives instead of duplicated one-off components
+
+When your architecture has strong rails, AI accelerates your team safely. Without rails, it just accelerates technical debt.
+
+### 4. End-to-End Ownership
+
+Historically, frontend engineers stopped at the API contract. Today, modern full-stack frameworks and AI tooling make it realistic for one Product Engineer to own the entire vertical slice:
+
+1. Prototyping an interactive flow directly in code to validate UX early
+2. Building the API route, database query, or AI integration cleanly
+3. Measuring latency, errors, and user drop-off after launch — then iterating
+
+## A Practical Workflow for Working with AI Agents
+
+Over the past year, my daily workflow with AI coding tools has settled into a repeatable loop:
+
+1. **Think before prompting**: Write down the user flow, edge cases, and architectural constraints first. Ambiguous prompts produce bloated code.
+2. **Keep diffs small and reviewable**: Ask for one cohesive slice at a time (e.g., schema + API boundary, then UI component) instead of a 2,000-line rewrite.
+3. **Verify like a skeptic**: Run type-checks, inspect edge states, and test the real UI in the browser. Never outsource accountability.
+
+<Callout type="tip" title="Rule of Thumb">
+  Treat AI like a fast, tireless pair programmer — never like an autopilot. You are still the engineer whose name is on the product.
+</Callout>
+
+## Where to Go Next
+
+Mindset and workflow are half the equation. The other half is knowing how to engineer **AI-native interfaces** themselves — handling streaming responses, unpredictable latency, and probabilistic outputs without breaking user trust.
+
+Continue to Part 2: [Designing Resilient AI-Native UIs](/articles/designing-resilient-ai-uis).

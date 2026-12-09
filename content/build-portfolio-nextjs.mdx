@@ -1,125 +1,112 @@
-# How to Build a Modern Portfolio with Next.js
+Most developer portfolios fail in one of two ways: they are either over-engineered with a headless CMS, database, and heavy 3D shaders that take four seconds to hydrate, or they are hardcoded JSX pages that become painful to update six months later.
 
-## Introduction
+When I built this site with **Next.js 15 (App Router)**, **React 19**, **Tailwind CSS v4**, and **MDX**, I optimized for three constraints: fast Core Web Vitals, effortless content updates, and clean architectural boundaries that reflect how I build production apps.
 
-Building a personal portfolio is essential for developers to showcase their skills and projects. Next.js provides an excellent framework for creating fast, SEO-friendly portfolio websites. In this article, we'll explore how to build a modern portfolio using Next.js and Tailwind CSS.
+Here are the decisions that mattered most — and the trade-offs behind them.
 
-## Setting Up Your Next.js Project
+## 1. Separate Content from Presentation with Typed Data Modules
 
-To get started, create a new Next.js project using the following command:
+Hardcoding experience entries, skills, and project cards directly inside JSX components makes every resume update a refactoring chore. On the other hand, wiring up a full headless CMS for a personal site adds network latency, API keys, and maintenance overhead for almost zero benefit.
 
-```bash
-npx create-next-app my-portfolio
-cd my-portfolio
-```
+The sweet spot is a **strictly typed local data layer** (`data/portfolio.ts`):
 
-This will set up a new Next.js project with all the necessary configurations.
-
-## Adding Tailwind CSS
-
-Tailwind CSS is a utility-first CSS framework that makes styling your portfolio a breeze. Add Tailwind CSS to your Next.js project:
-
-```bash
-npm install tailwindcss postcss autoprefixer
-npx tailwindcss init -p
-```
-
-Configure your `tailwind.config.js` file to scan your project files:
-
-```javascript
-module.exports = {
-  content: [
-    "./pages/**/*.{js,ts,jsx,tsx}",
-    "./components/**/*.{js,ts,jsx,tsx}",
-    "./app/**/*.{js,ts,jsx,tsx}",
-  ],
-  theme: {
-    extend: {},
-  },
-  plugins: [],
-};
-```
-
-## Creating Essential Components
-
-A good portfolio typically includes these sections:
-
-1. **Header/Navigation**: For easy navigation around your portfolio
-2. **Hero Section**: A brief introduction about yourself
-3. **Projects**: Showcase your best work
-4. **Skills**: Highlight your technical skills
-5. **Experience**: Your work and educational background
-6. **Contact**: How people can reach you
-
-## Implementing Dark Mode
-
-Adding a dark mode toggle can enhance user experience. Here's a simple implementation using React's useState hook:
-
-```jsx
-import { useState } from "react";
-
-export default function Layout({ children }) {
-  const [darkMode, setDarkMode] = useState(false);
-
-  return (
-    <div className={darkMode ? "dark" : ""}>
-      <button onClick={() => setDarkMode(!darkMode)}>
-        Toggle {darkMode ? "Light" : "Dark"} Mode
-      </button>
-      <main className="bg-white dark:bg-gray-900 text-gray-900 dark:text-white">
-        {children}
-      </main>
-    </div>
-  );
+```ts
+export interface ProjectItem {
+  id: string;
+  title: string;
+  category: "Web App" | "Mobile" | "UI / Motion";
+  tagline: string;
+  description: string;
+  highlights: string[];
+  stack: string[];
+  image: string;
+  liveUrl?: string;
+  featured?: boolean;
+  year: string;
 }
 ```
 
-## Optimizing Images
+Keeping structured portfolio data in TypeScript gives you autocomplete, compile-time checks when a field changes, and instant static rendering with zero runtime fetches.
 
-Next.js provides an Image component that automatically optimizes images. Use it for all images in your portfolio:
+## 2. Use MDX for Long-Form Writing — Not a Database
 
-```jsx
-import Image from "next/image";
+For technical articles, Markdown is still unbeatable for writing speed, git diffing, and code blocks. With `@next/mdx`, each `.mdx` file in `content/` becomes a typed React component, and `mdx-components.tsx` maps standard Markdown elements (`h2`, `p`, `pre`, `code`, `blockquote`) directly to your site's Tailwind design tokens.
 
-<Image
-  src="/profile.jpg"
-  alt="Your Name"
-  width={400}
-  height={400}
-  className="rounded-full"
-/>;
+```tsx
+import type { MDXComponents } from "mdx/types";
+import Link from "next/link";
+
+export function useMDXComponents(components: MDXComponents): MDXComponents {
+  return {
+    h2: ({ children }) => (
+      <h2 className="text-2xl font-semibold tracking-tight text-zinc-950 dark:text-white mt-9 mb-3 pb-2 border-b border-zinc-200/70 dark:border-white/[0.08]">
+        {children}
+      </h2>
+    ),
+    a: ({ href, children }) => (
+      <Link
+        href={href as string}
+        className="text-indigo-600 dark:text-indigo-400 underline underline-offset-4"
+      >
+        {children}
+      </Link>
+    ),
+    ...components,
+  };
+}
 ```
 
-## Deploying Your Portfolio
+Pair that with `generateStaticParams()` in `app/articles/[slug]/page.tsx` so every article route is pre-rendered at build time:
 
-Once your portfolio is ready, deploy it using Vercel for the best performance:
-
-```bash
-npm install -g vercel
-vercel
+```ts
+export function generateStaticParams() {
+  return mdxArticles.map((article) => ({
+    slug: article.slug,
+  }));
+}
 ```
 
-## Conclusion
+<Callout type="tip" title="Accessibility & Hierarchy">
+  Avoid putting an `# H1` inside your `.mdx` body when your page layout already renders the article title header — duplicate `<h1>` tags hurt both visual hierarchy and screen-reader navigation.
+</Callout>
 
-Building a portfolio with Next.js and Tailwind CSS allows you to create a fast, responsive, and visually appealing website to showcase your skills. The combination of Next.js's performance benefits and Tailwind's styling flexibility makes it an ideal choice for developers looking to stand out.
+## 3. Respect Server vs. Client Component Boundaries
 
-Creating a professional portfolio is essential for showcasing your work and skills to potential employers or clients. Next.js provides an excellent framework for building such portfolios due to its performance, SEO capabilities, and developer experience.
+In the App Router, every component is a Server Component by default. Marking your root layout or entire page as `"use client"` throws away bundle savings.
 
-## Why Choose Next.js for Your Portfolio?
+Instead, keep page routes, metadata, and static shells on the server, and isolate `"use client"` strictly to interactive islands:
 
-Next.js offers several advantages:
+- **Theme toggle & navigation state** (persisted preference + `dark` class on `<html>`)
+- **Project category filters** and interactive modals
+- **Scroll-triggered animations** (`motion/react`) with `viewport={{ once: true }}` so animations enhance polish without re-triggering on every scroll
 
-- **Server-Side Rendering (SSR)** and **Static Site Generation (SSG)** for optimal performance
-- **Automatic code splitting** for faster page loads
-- **Built-in image optimization** with the Image component
-- **File-based routing** that makes navigation structure intuitive
-- **API routes** for backend functionality without needing a separate server
+## 4. Tailwind CSS v4 + Semantic Dark/Light Parity
 
-## Getting Started
+Tailwind CSS v4 simplifies configuration by moving theme tokens directly into CSS (`app/globals.css`) via `@theme`, removing the old `tailwind.config.js` boilerplate.
 
-First, create a new Next.js project:
+For a high-craft dark/light experience, avoid scattering arbitrary hex colors across components. Stick to a disciplined surface hierarchy:
 
-```bash
-npx create-next-app@latest my-portfolio
-cd my-portfolio
-```
+- **Background canvas**: high-contrast neutral base (`bg-white` / dark canvas)
+- **Elevated cards**: subtle translucent borders (`border-zinc-200/80 dark:border-white/[0.08]`)
+- **Single accent family**: indigo/violet for links, active states, and section eyebrows — used sparingly so content stays scannable
+
+## 5. Image & Core Web Vitals Discipline
+
+A portfolio is often the first engineering artifact a hiring manager inspects — and they notice immediately if the hero image flashes or causes layout shift (CLS).
+
+Three habits prevent 90% of portfolio performance regressions:
+
+1. **Always use `next/image`** with explicit aspect-ratio containers (`aspect-[4/5]`, `aspect-[16/9]`) so the browser reserves layout space before bytes arrive.
+2. **Set `priority` only on above-the-fold media** (such as your hero avatar) and let below-the-fold project thumbnails lazy-load.
+3. **Provide accurate `sizes` attributes** on responsive grid images so mobile devices never download desktop-width assets.
+
+## Trade-Offs & When to Outgrow This Setup
+
+This architecture is intentionally lean:
+
+- **Static data + MDX** works effortlessly for 1–50 articles and a solo author. If you need non-technical editors, scheduled drafts, or multi-author workflows, that's the moment to introduce a headless CMS.
+- **Motion animations** should stay subtle and GPU-composited (`opacity`, `transform`). Avoid animating layout properties (`height`, `width`, `top`) that trigger reflows.
+
+## Closing Thoughts
+
+Your portfolio doesn't need to prove you know every library in the JavaScript ecosystem. It needs to prove you have taste, restraint, and strong engineering fundamentals — fast loads, clean types, accessible markup, and code you'd be proud to hand to another team.

@@ -16,7 +16,7 @@ export default function LatestArticles() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12">
           <div>
             <p className="font-mono text-xs uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3">
-              05 / Writing
+              04 / Writing
             </p>
             <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
               Latest articles &amp; notes.

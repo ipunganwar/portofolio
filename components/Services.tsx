@@ -22,7 +22,7 @@ export default function Services() {
         {/* Header */}
         <div className="max-w-2xl mb-14">
           <p className="font-mono text-xs uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3">
-            04 / Capabilities
+            03 / Capabilities
           </p>
           <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
             How I help teams ship better products.

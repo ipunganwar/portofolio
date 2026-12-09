@@ -1,6 +1,5 @@
 import About from "@/components/About";
 import Contact from "@/components/Contact";
-import Experience from "@/components/Experience";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import LatestArticles from "@/components/LatestArticles";
@@ -15,7 +14,6 @@ export default function Home() {
       <main className="flex-1">
         <Header />
         <About />
-        <Experience />
         <Work />
         <Services />
         <LatestArticles />

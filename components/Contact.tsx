@@ -5,7 +5,6 @@ import { motion } from "motion/react";
 import {
   Check,
   Copy,
-  Download,
   Loader2,
   Mail,
   Send,
@@ -77,7 +76,7 @@ export default function Contact() {
           >
             <div>
               <p className="font-mono text-xs uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3">
-                06 / Contact
+                05 / Contact
               </p>
               <h2 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white">
                 Let&apos;s build something remarkable.
@@ -143,14 +142,6 @@ export default function Contact() {
               >
                 <GithubIcon className="w-3.5 h-3.5" />
                 <span>GitHub</span>
-              </a>
-              <a
-                href={profile.resumeUrl}
-                download
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-medium border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-card-dark text-zinc-700 dark:text-zinc-300 hover:border-zinc-300 dark:hover:border-white/20 transition-colors"
-              >
-                <Download className="w-3.5 h-3.5" />
-                <span>Resume PDF</span>
               </a>
             </div>
           </motion.div>

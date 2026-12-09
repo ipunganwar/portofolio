@@ -1,0 +1,124 @@
+Traditional web apps are **deterministic**: click Save, send a JSON payload, wait 120ms, get a `200 OK` with a predictable shape.
+
+AI-native interfaces break every one of those assumptions. Responses take seconds instead of milliseconds, arrive token-by-token (or over live voice streams), and are produced by probabilistic models that can occasionally hallucinate, stall, or drift from your expected format.
+
+When I built an **AI Mock Interviewer** powered by Next.js, Gemini, and Vapi, the hardest part wasn't calling the model API — it was engineering a UI that still felt calm, responsive, and trustworthy when the underlying AI was slow or unpredictable.
+
+Here are the patterns I now reach for in every AI-powered interface.
+
+## 1. Model AI Flows as Explicit State Machines
+
+A single `isLoading` boolean falls apart immediately in an AI interface. Users need to know *what* the system is doing right now: connecting to a voice session, listening, thinking, streaming tokens, or recovering from a timeout.
+
+Use a **discriminated union** so impossible UI states can't happen:
+
+```ts
+export type InterviewSessionState =
+  | { status: "idle" }
+  | { status: "connecting" }
+  | { status: "listening"; transcript: string }
+  | { status: "thinking"; partialTranscript: string }
+  | { status: "streaming"; message: string; canCancel: boolean }
+  | { status: "degraded"; reason: string; fallbackText: string }
+  | { status: "error"; message: string; retryable: boolean };
+```
+
+Each state maps cleanly to one intentional visual cue — a subtle pulse while listening, an immediate streaming cursor while tokens arrive, and a clear recovery button if a request stalls.
+
+## 2. Validate Structured AI Outputs with Zod at the Boundary
+
+Asking an LLM to "respond in JSON" is never enough for production UIs. Even with structured output modes, network truncation or schema drift can break downstream rendering if you trust raw responses blindly.
+
+Parse every structured AI payload through a Zod schema and design a **graceful fallback** when parsing fails:
+
+```ts
+import { z } from "zod";
+
+export const interviewFeedbackSchema = z.object({
+  overallScore: z.number().min(0).max(100),
+  summary: z.string().min(10),
+  strengths: z.array(z.string()).min(1).max(5),
+  improvements: z.array(z.string()).min(1).max(5),
+  recommendedNextTopic: z.string().optional(),
+});
+
+export type InterviewFeedback = z.infer<typeof interviewFeedbackSchema>;
+
+export function parseFeedbackResponse(raw: unknown):
+  | { ok: true; data: InterviewFeedback }
+  | { ok: false; fallbackSummary: string } {
+  const parsed = interviewFeedbackSchema.safeParse(raw);
+
+  if (parsed.success) {
+    return { ok: true, data: parsed.data };
+  }
+
+  console.error("AI feedback schema mismatch:", parsed.error.flatten());
+  return {
+    ok: false,
+    fallbackSummary:
+      "We completed your session, but couldn't format the full scorecard. Your raw transcript is saved below.",
+  };
+}
+```
+
+<Callout type="tip" title="Never Throw Away a User's Session">
+  If structured scoring fails after a 15-minute AI interview, showing a generic 500 error destroys user trust. Always preserve the raw transcript or partial output and degrade gracefully.
+</Callout>
+
+## 3. Design for Perceived Latency, Not Just Raw Latency
+
+Even with fast models, multi-step AI pipelines (speech-to-text → reasoning → structured evaluation) introduce noticeable latency. Product engineers close that gap with UX patterns that keep the user oriented:
+
+- **Stream early**: Show the first token within 300–500ms rather than waiting 6 seconds for a full JSON blob.
+- **Stage-aware progress**: Replace generic spinners with honest, human-readable stages (*"Transcribing answer..." → "Evaluating architecture trade-offs..." → "Generating feedback..."*).
+- **Always support cancellation**: Wire an `AbortController` to every streaming request so users can stop or redirect a generation mid-flight instead of feeling trapped.
+
+```ts
+export async function streamEvaluation(
+  payload: { transcript: string; role: string },
+  onChunk: (chunk: string) => void,
+  signal: AbortSignal
+) {
+  const res = await fetch("/api/evaluate", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    signal,
+  });
+
+  if (!res.ok || !res.body) {
+    throw new Error(`Evaluation stream failed (${res.status})`);
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    onChunk(decoder.decode(value, { stream: true }));
+  }
+}
+```
+
+## 4. Keep Humans in Control of Probabilistic Actions
+
+When an AI interface suggests code, drafts an email, or grades an interview answer, **confidence and transparency** matter as much as accuracy:
+
+| UX Principle | Why It Matters in AI Products |
+| --- | --- |
+| **Editable outputs** | Let users tweak AI-generated drafts or inputs inline instead of forcing a full re-prompt |
+| **Clear attribution** | Visually separate user input, AI-generated content, and deterministic system state |
+| **Idempotent retries** | Retrying a timed-out AI call should never duplicate saved sessions or double-charge credits |
+| **Low-friction feedback** | A lightweight thumbs-up/down or "regenerate section" teaches you where prompts fail in real traffic |
+
+<Callout type="warning" title="Don't Hide Deterministic Controls Behind Chat">
+  A chat box is great for open-ended exploration, but terrible for structured filters, date ranges, or quick toggles. Combine conversational AI with direct, deterministic UI controls whenever possible.
+</Callout>
+
+## Closing Thoughts
+
+Building with AI doesn't replace frontend craftsmanship — it raises the stakes. When the backend is probabilistic, the frontend becomes the layer responsible for clarity, resilience, and user trust.
+
+If you missed Part 1 on the mindset and role shift behind this approach, read [The Product Engineer's Moat in the AI Era](/articles/product-engineer-ai-era).
