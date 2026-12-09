@@ -1,55 +1,80 @@
 import { Suspense } from "react";
+import Link from "next/link";
 import { mdxArticles } from "@/content/mdx-content-list";
 import ArticleContent from "@/components/ArticleContent";
+import Navbar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { ArrowLeft } from "lucide-react";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
-// This is a server component that fetches article metadata
 export default async function Page({ params }: PageProps) {
   const { slug } = await params;
-
-  // Find the article metadata from our MDX articles list
-  const article = mdxArticles.find((a: { slug: string }) => a.slug === slug);
+  const article = mdxArticles.find((a) => a.slug === slug);
 
   return (
-    <>
-      {/* ArticleContent is a client component that will handle the dynamic MDX import */}
-      <div className="min-h-screen pt-24 pb-16 px-4 md:px-8">
-        <Suspense
-          fallback={
-            <div className="max-w-4xl mx-auto py-10">Loading article...</div>
-          }
-        >
-          {article ? (
-            <ArticleContent
-              slug={slug}
-              title={article.title}
-              date={article.date}
-              imageUrl={article.imageUrl}
-            />
-          ) : (
-            <div className="container mx-auto py-10 px-4">
-              <h1 className="text-3xl font-bold mb-6">Article not found</h1>
-              <p>
-                Sorry, the article you&apos;re looking for could not be loaded.
-              </p>
-            </div>
-          )}
-        </Suspense>
-      </div>
-    </>
+    <div className="min-h-screen flex flex-col">
+      <Navbar isInArticle={true} />
+      <main className="flex-1 pt-28 pb-24 px-5 sm:px-8">
+        <div className="max-w-3xl mx-auto">
+          <Link
+            href="/articles"
+            className="inline-flex items-center gap-1.5 text-xs font-mono text-zinc-500 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-white transition-colors mb-8"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Back to articles</span>
+          </Link>
+
+          <Suspense
+            fallback={
+              <div className="animate-pulse space-y-4 py-10">
+                <div className="h-9 bg-zinc-200 dark:bg-zinc-800 rounded-lg w-3/4" />
+                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-1/3" />
+                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-full mt-8" />
+                <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-5/6" />
+              </div>
+            }
+          >
+            {article ? (
+              <ArticleContent
+                slug={slug}
+                title={article.title}
+                date={article.date}
+                readTime={article.readTime}
+                category={article.category}
+                imageUrl={article.imageUrl}
+              />
+            ) : (
+              <div className="rounded-2xl border border-zinc-200 dark:border-white/[0.08] bg-white dark:bg-card-dark p-10 text-center">
+                <h1 className="text-2xl font-semibold text-zinc-950 dark:text-white mb-2">
+                  Article not found
+                </h1>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400 mb-6">
+                  The article you&apos;re looking for doesn&apos;t exist or has been moved.
+                </p>
+                <Link
+                  href="/articles"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium bg-zinc-900 text-white dark:bg-white dark:text-zinc-950"
+                >
+                  Browse all articles
+                </Link>
+              </div>
+            )}
+          </Suspense>
+        </div>
+      </main>
+      <Footer />
+    </div>
   );
 }
 
 export function generateStaticParams() {
-  // Generate static params for all MDX articles
   return mdxArticles.map((article) => ({
     slug: article.slug,
   }));
 }
 
-// Allow dynamic params for articles that might be added later
 export const dynamicParams = true;

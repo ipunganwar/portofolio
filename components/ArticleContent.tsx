@@ -1,85 +1,98 @@
 "use client";
 
-import React from "react";
+import React, { useMemo } from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
-import { useTheme } from "@/context/ThemeContext";
+import { Clock } from "lucide-react";
 
 interface ArticleContentProps {
   slug: string;
   title?: string;
   date?: string;
+  readTime?: string;
+  category?: string;
   imageUrl?: string;
 }
 
-// Use a named function component to fix the display name lint error
-function ArticleContent({ slug, title, date, imageUrl }: ArticleContentProps) {
-  const { isDarkMode } = useTheme();
-
-  // Dynamically import the MDX component based on the slug
-  const MDXContent = dynamic(
+export default function ArticleContent({
+  slug,
+  title,
+  date,
+  readTime,
+  category,
+  imageUrl,
+}: ArticleContentProps) {
+  const MDXContent = useMemo(
     () =>
-      import(`@/content/${slug}.mdx`).catch((err) => {
-        console.error(`Error loading MDX file: ${err}`);
-        // eslint-disable-next-line react/display-name
-        return () => (
-          <div className="py-10">
-            <h2 className="text-2xl font-bold mb-4">Error Loading Content</h2>
-            <p>The article content could not be loaded.</p>
-          </div>
-        );
-      }),
-    {
-      loading: () => (
-        <div className="animate-pulse">
-          <div className="h-8 bg-gray-300 dark:bg-gray-700 rounded w-3/4 mb-4"></div>
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-full mb-2"></div>
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-5/6 mb-2"></div>
-          <div className="h-4 bg-gray-300 dark:bg-gray-700 rounded w-4/6 mb-6"></div>
-        </div>
+      dynamic(
+        () =>
+          import(`@/content/${slug}.mdx`).catch((err) => {
+            console.error(`Error loading MDX file: ${err}`);
+            // eslint-disable-next-line react/display-name
+            return () => (
+              <div className="py-10">
+                <h2 className="text-xl font-semibold mb-2 text-zinc-950 dark:text-white">
+                  Error Loading Content
+                </h2>
+                <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                  The article content could not be loaded.
+                </p>
+              </div>
+            );
+          }),
+        {
+          loading: () => (
+            <div className="animate-pulse space-y-3 py-6">
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-full" />
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-5/6" />
+              <div className="h-4 bg-zinc-200 dark:bg-zinc-800 rounded w-4/6" />
+            </div>
+          ),
+          ssr: false,
+        }
       ),
-      ssr: false, // Disable server-side rendering for MDX
-    }
+    [slug]
   );
 
   return (
-    <div className="max-w-4xl mx-auto">
+    <div>
       {title && (
-        <div className="mb-8">
-          <h1 className="text-3xl md:text-4xl font-bold mb-4">{title}</h1>
-          {date && (
-            <p
-              className={`${
-                isDarkMode ? "text-gray-400" : "text-gray-500"
-              } mb-6`}
-            >
-              {date}
-            </p>
-          )}
+        <header className="pb-8 mb-8 border-b border-zinc-200/80 dark:border-white/[0.08]">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-4">
+            {category && (
+              <span className="px-2.5 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                {category}
+              </span>
+            )}
+            {date && <span>{date}</span>}
+            {readTime && (
+              <span className="inline-flex items-center gap-1">
+                <Clock className="w-3 h-3" />
+                {readTime}
+              </span>
+            )}
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.03em] text-zinc-950 dark:text-white leading-tight">
+            {title}
+          </h1>
+
           {imageUrl && (
-            <div className="relative w-full h-64 md:h-96 mb-8 rounded-lg overflow-hidden">
+            <div className="relative w-full aspect-[16/9] mt-8 rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-white/[0.08]">
               <Image
                 src={imageUrl}
                 alt={title}
                 fill
                 className="object-cover"
-                onError={(e) => {
-                  // Fallback if image fails to load
-                  e.currentTarget.style.display = "none";
-                }}
               />
             </div>
           )}
-        </div>
+        </header>
       )}
 
-      <article
-        className={`prose max-w-none ${isDarkMode ? "prose-invert" : ""}`}
-      >
+      <article className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
         <MDXContent />
       </article>
     </div>
   );
 }
-
-export default ArticleContent;

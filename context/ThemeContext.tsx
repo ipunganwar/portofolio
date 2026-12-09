@@ -6,57 +6,46 @@ interface ThemeContextType {
   isDarkMode: boolean;
   setIsDarkMode: (value: boolean) => void;
   toggleDarkMode: () => void;
+  mounted: boolean;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
-  const [isDarkMode, setIsDarkMode] = useState<boolean>(false);
+  // Dark-first default
+  const [isDarkMode, setIsDarkMode] = useState<boolean>(true);
+  const [mounted, setMounted] = useState<boolean>(false);
 
-  // Initialize dark mode from localStorage or system preference
   useEffect(() => {
-    // Check localStorage first
-    const storedTheme = localStorage?.theme;
-    // Check for explicit theme preference in localStorage
-    if (storedTheme === "dark") {
-      setIsDarkMode(true);
-    } else if (storedTheme === "light") {
+    const storedTheme = localStorage.getItem("theme");
+    if (storedTheme === "light") {
       setIsDarkMode(false);
     } else {
-      // If no preference in localStorage, use system preference
-      const prefersDark = window.matchMedia(
-        "(prefers-color-scheme: dark)"
-      ).matches;
-      setIsDarkMode(prefersDark);
+      setIsDarkMode(true);
     }
+    setMounted(true);
   }, []);
 
-  // Update the document theme and localStorage when isDarkMode changes
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.setAttribute("data-theme", "dark");
-      localStorage.theme = "dark";
-    } else {
-      document.documentElement.setAttribute("data-theme", "light");
-      localStorage.theme = "light";
-    }
-  }, [isDarkMode]);
+    if (!mounted) return;
+    const theme = isDarkMode ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", theme);
+    localStorage.setItem("theme", theme);
+  }, [isDarkMode, mounted]);
 
-  // Toggle function for convenience
   const toggleDarkMode = () => {
     setIsDarkMode((prev) => !prev);
   };
 
   return (
     <ThemeContext.Provider
-      value={{ isDarkMode, setIsDarkMode, toggleDarkMode }}
+      value={{ isDarkMode, setIsDarkMode, toggleDarkMode, mounted }}
     >
       {children}
     </ThemeContext.Provider>
   );
 };
 
-// Custom hook to use the theme context
 export const useTheme = () => {
   const context = useContext(ThemeContext);
   if (context === undefined) {

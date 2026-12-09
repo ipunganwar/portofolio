@@ -1,25 +1,21 @@
-"use client";
-
-import React from "react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Articles from "@/components/Articles";
-import { useTheme } from "@/context/ThemeContext";
+
+export const metadata = {
+  title: "Articles — Syaiful Anwar",
+  description:
+    "Notes and technical writing on frontend architecture, Next.js, design systems, and web engineering.",
+};
 
 export default function ArticlesPage() {
-  const { isDarkMode, setIsDarkMode } = useTheme();
-
   return (
-    <>
-      <Navbar
-        isDarkMode={isDarkMode}
-        setIsDarkMode={setIsDarkMode}
-        isInArticle={true}
-      />
-      <div className="pt-24">
-        <Articles isDarkMode={isDarkMode} />
-      </div>
-      <Footer isDarkMode={isDarkMode} />
-    </>
+    <div className="min-h-screen flex flex-col">
+      <Navbar isInArticle={true} />
+      <main className="flex-1 pt-28 pb-20">
+        <Articles />
+      </main>
+      <Footer />
+    </div>
   );
 }
