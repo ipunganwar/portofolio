@@ -1,5 +1,5 @@
-import userImage from "@/assets/user-image.jpeg";
-import profileImg from "@/assets/profile-img.png";
+import userImage from "@/assets/user-image-pixel.png";
+import profileImg from "@/assets/profile-img-pixel.png";
 
 export const profile = {
   name: "Syaiful Anwar",
